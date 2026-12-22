@@ -12,14 +12,20 @@ A multi-site enterprise SDN simulation built in **Cisco Packet Tracer**, demonst
 ### 1. Multi-Site Hierarchical Topology (HQ + 2 Branches)
 ![Full Topology](./screenshots/01-full-packet-tracer-topology.png)
 
-### 2. Automated CDP Discovery & Managed Inventory
-![Controller Inventory](./screenshots/02-sdn-controller-discovery-inventory.png)
+### 2. SDN GLobalSSH Configuration
+![SSH Global Config](./screenshots/01c-sdn-globalssh-config.png)
 
-### 3. Live Assurance Topology Map
-![Live Topology Map](./screenshots/03-live-assurance-topology-map.png)
+### 3. CDP Discovery 
+![CDP view](./screenshots/01b-cdp-discovery.png)
 
-### 4. Zero-CLI Bulk Policy Push Verification
-![Bulk Policy Push](./screenshots/04-bulk-policy-push-verification.png)
+### 4.SDN Topology View
+![Topology View](./screenshots/02-sdn-topology-view.png)
 
-### 5. Cross-Branch Hop-by-Hop Path Trace
-![Path Trace](./screenshots/05-end-to-end-path-trace.png)
+### 5. SDN Controller discovery
+![Host Devices](./screenshots/03-sdn-controller-discovery_hostdevices.png)
+
+### 6. Network Devices Discovery
+![Network Devices](./screenshots/04-sdn-controller-fevicesnetwork-devices)
+
+### 7. Host Devices Discovery
+![Host Devices](./screenshots/03-sdn-controller-discovery_hostdevices.png)
