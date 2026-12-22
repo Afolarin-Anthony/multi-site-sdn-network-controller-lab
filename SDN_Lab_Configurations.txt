@@ -1,0 +1,168 @@
+========================================================================
+MULTI-SITE SDN NETWORK CONTROLLER LAB - CONFIGURATION SCRIPTS
+Topology: 1 Network Controller, 3 Routers (R1-R3), 11 Switches, 21 PCs
+========================================================================
+
+------------------------------------------------------------------------
+MODULE 1: HEADQUARTERS CORE ROUTER (R1 - Cisco ISR 4321)
+Note: Uses NIM-ES2-4 module on G0/1/0 via VLAN 1 SVI for WAN-to-R3
+(If using NIM-1GE-CU-SFP instead, assign 172.16.1.5 directly to G0/1/0)
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R1
+ip domain-name lab.local
+cdp run
+username admin privilege 15 secret Cisco123
+enable secret Cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+
+! HQ LAN Gateway
+interface GigabitEthernet0/0/0
+ description HQ-LAN-Gateway
+ ip address 10.1.0.1 255.255.255.0
+ no shutdown
+ exit
+
+! WAN Link 1 to Branch 1 (R2)
+interface GigabitEthernet0/0/1
+ description WAN-to-R2
+ ip address 172.16.1.1 255.255.255.252
+ no shutdown
+ exit
+
+! WAN Link 2 to Branch 2 (R3) via NIM-ES2-4 Switchport + VLAN 1 SVI
+interface GigabitEthernet0/1/0
+ no shutdown
+ exit
+interface vlan 1
+ description WAN-to-R3
+ ip address 172.16.1.5 255.255.255.252
+ no shutdown
+ exit
+
+! Dynamic Underlay Routing (OSPF Area 0)
+router ospf 1
+ network 0.0.0.0 255.255.255.255 area 0
+ exit
+end
+write memory
+
+
+------------------------------------------------------------------------
+MODULE 2: BRANCH 1 ROUTER (R2 - Cisco ISR 4321)
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R2
+ip domain-name lab.local
+cdp run
+username admin privilege 15 secret Cisco123
+enable secret Cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+
+! Branch 1 LAN Gateway
+interface GigabitEthernet0/0/0
+ description Branch1-LAN-Gateway
+ ip address 10.2.0.1 255.255.255.0
+ no shutdown
+ exit
+
+! WAN Link to HQ (R1)
+interface GigabitEthernet0/0/1
+ description WAN-to-R1
+ ip address 172.16.1.2 255.255.255.252
+ no shutdown
+ exit
+
+router ospf 1
+ network 0.0.0.0 255.255.255.255 area 0
+ exit
+end
+write memory
+
+
+------------------------------------------------------------------------
+MODULE 3: BRANCH 2 ROUTER (R3 - Cisco ISR 4321)
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname R3
+ip domain-name lab.local
+cdp run
+username admin privilege 15 secret Cisco123
+enable secret Cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+
+! Branch 2 LAN Gateway
+interface GigabitEthernet0/0/0
+ description Branch2-LAN-Gateway
+ ip address 10.3.0.1 255.255.255.0
+ no shutdown
+ exit
+
+! WAN Link to HQ (R1)
+interface GigabitEthernet0/0/1
+ description WAN-to-R1
+ ip address 172.16.1.6 255.255.255.252
+ no shutdown
+ exit
+
+router ospf 1
+ network 0.0.0.0 255.255.255.255 area 0
+ exit
+end
+write memory
+
+
+------------------------------------------------------------------------
+MODULE 4: SWITCH BOOTSTRAP TEMPLATE (DSW1-2 & ASW1-9)
+Note: On Cisco 3650-24PS switches, insert AC-POWER-SUPPLY first.
+Update <HOSTNAME>, <SVI_IP>, and <DEFAULT_GATEWAY> per table below:
+  - HQ (Gateway 10.1.0.1): DSW1 (.21), DSW2 (.22), ASW1-3 (.11-.13)
+  - Branch 1 (Gateway 10.2.0.1): ASW4 (.11), ASW5 (.12), ASW6 (.13)
+  - Branch 2 (Gateway 10.3.0.1): ASW7 (.11), ASW8 (.12), ASW9 (.13)
+------------------------------------------------------------------------
+enable
+configure terminal
+hostname <HOSTNAME>
+ip domain-name lab.local
+cdp run
+username admin privilege 15 secret Cisco123
+enable secret Cisco123
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+line vty 0 4
+ login local
+ transport input ssh
+ exit
+interface vlan 1
+ ip address <SVI_IP> 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway <DEFAULT_GATEWAY>
+end
+write memory
+
+
+------------------------------------------------------------------------
+MODULE 5: CENTRALIZED POLICY PUSH (Deployed via SDN Controller GUI)
+Navigate to: Provisioning -> Policy / Push Config -> Select All Devices
+------------------------------------------------------------------------
+ntp server 10.1.0.10
+banner motd # Managed Centrally by SDN Network Controller #
